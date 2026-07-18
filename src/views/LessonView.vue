@@ -1,0 +1,13 @@
+<script setup lang="ts">
+import { computed,ref,watch } from 'vue'
+import { useRoute } from 'vue-router'
+import { moduleById } from '../data/modules'
+import { useProgressStore } from '../stores/progress'
+import MathText from '../components/MathText.vue'
+import InteractiveDemo from '../components/InteractiveDemo.vue'
+const route=useRoute(),store=useProgressStore(),active=ref('')
+const module=computed(()=>moduleById(String(route.params.moduleId)))
+watch(module,value=>active.value=value?.sections[0]?.id??'',{immediate:true})
+const current=computed(()=>module.value?.sections.find(x=>x.id===active.value)??module.value?.sections[0])
+</script>
+<template><div v-if="module" class="lesson-page"><header class="lesson-hero" :style="{'--topic-color':module.color}"><RouterLink to="/materi" class="back-link">← Semua modul</RouterLink><div><span class="lesson-number">MODUL {{module.order}}</span><h1>{{module.title}}</h1><p>{{module.description}}</p><div class="objective-pills"><span v-for="item in module.objectives" :key="item">✓ {{item}}</span></div></div><div class="lesson-score"><span>Mastery</span><b>{{store.data.topicMastery[module.id].mastery}}%</b></div></header><div class="lesson-layout"><aside class="lesson-nav"><span class="eyebrow">ISI MODUL</span><button v-for="(item,i) in module.sections" :key="item.id" :class="{active:active===item.id}" @click="active=item.id"><span>{{i+1}}</span>{{item.title}}</button><button :class="{active:active==='demo'}" @click="active='demo'"><span>✦</span>Lab interaktif</button><RouterLink :to="`/latihan?topic=${module.id}`" class="btn primary wide">Latihan modul</RouterLink><small>{{module.sourceSlides}}</small></aside><article class="lesson-content"><InteractiveDemo v-if="active==='demo'" :demo="module.demo"/><template v-else-if="current"><span class="eyebrow">KONSEP INTI</span><h2>{{current.title}}</h2><p class="lead">{{current.lead}}</p><p v-for="paragraph in current.paragraphs" :key="paragraph">{{paragraph}}</p><div class="formula-stack"><MathText v-for="formula in current.formulas" :key="formula" :formula="formula"/></div><section class="worked-example"><span>CONTOH BERTAHAP</span><h3>{{current.example.title}}</h3><p>{{current.example.prompt}}</p><ol><li v-for="item in current.example.steps" :key="item">{{item}}</li></ol></section><div class="pitfall"><span>!</span><div><strong>Jebakan umum</strong><p>{{current.pitfall}}</p></div></div><button class="btn primary next-section" @click="active=module.sections[module.sections.findIndex(x=>x.id===active)+1]?.id??'demo'">Lanjutkan <span>→</span></button></template></article></div></div></template>

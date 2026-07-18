@@ -1,0 +1,5 @@
+<script setup lang="ts">
+import { useProgressStore } from '../stores/progress'
+const store=useProgressStore()
+</script>
+<template><div class="page"><header class="page-header"><span class="eyebrow">KOLEKSI PENCAPAIAN</span><h1>Badge & Level</h1><p>Rayakan konsistensi, ketelitian, dan penguasaan konsep.</p></header><section class="level-banner"><div class="level-medal">{{store.level}}</div><div><span>LEVEL SAAT INI</span><h2>Penjelajah Matriks</h2><div class="xp-bar large"><i :style="{width:`${store.levelXp}%`}"/></div><small>{{store.levelXp}} / 100 XP menuju level {{store.level+1}}</small></div></section><div class="badge-heading"><h2>Koleksi badge</h2><span>{{store.unlockedBadges.length}} dari {{store.data.badges.length}} terbuka</span></div><div class="badge-grid"><article v-for="badge in store.data.badges" :key="badge.id" :class="{locked:!badge.unlockedAt}"><div class="badge-icon">{{badge.unlockedAt?badge.icon:'◆'}}</div><div><h3>{{badge.title}}</h3><p>{{badge.description}}</p><small>{{badge.unlockedAt?`Terbuka ${new Date(badge.unlockedAt).toLocaleDateString('id-ID')}`:'Belum terbuka'}}</small></div></article></div></div></template>

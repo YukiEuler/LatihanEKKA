@@ -1,0 +1,11 @@
+<script setup lang="ts">
+import { computed,ref } from 'vue'
+import { useRoute,useRouter } from 'vue-router'
+import { modules } from '../data/modules'
+import type { TopicId } from '../types'
+const route=useRoute(),router=useRouter(),mode=ref<'mixed'|'topic'>(route.query.topic?'topic':'mixed'),selected=ref<TopicId[]>(route.query.topic?[String(route.query.topic) as TopicId]:[])
+const toggle=(id:TopicId)=>selected.value=selected.value.includes(id)?selected.value.filter(x=>x!==id):[...selected.value,id]
+const topics=computed(()=>mode.value==='mixed'?(selected.value.length?selected.value:modules.map(x=>x.id)):selected.value)
+const start=()=>{if(topics.value.length)router.push({path:'/latihan/sesi',query:{topics:topics.value.join(',')}})}
+</script>
+<template><div class="page setup-page"><header class="page-header centered"><span class="eyebrow">LATIHAN ADAPTIF TANPA BATAS</span><h1>Pilih arena latihanmu</h1><p>Sistem menyesuaikan topik dan kesulitan berdasarkan mastery. Kamu selalu punya dua kesempatan.</p></header><section class="mode-toggle"><button :class="{active:mode==='mixed'}" @click="mode='mixed'"><span>✦</span><b>Campuran adaptif</b><small>Gabungkan beberapa topik</small></button><button :class="{active:mode==='topic'}" @click="mode='topic'"><span>◎</span><b>Fokus satu topik</b><small>Bangun mastery spesifik</small></button></section><div class="topic-select"><div class="select-heading"><h2>{{mode==='mixed'?'Pilih topik (kosong = semua)':'Pilih satu topik'}}</h2><button v-if="mode==='mixed'" class="text-link" @click="selected=[]">Pilih semua</button></div><div class="topic-options"><button v-for="module in modules" :key="module.id" :class="{selected:selected.includes(module.id)}" :style="{'--topic-color':module.color}" @click="mode==='topic'?selected=[module.id]:toggle(module.id)"><span>{{module.icon}}</span><div><b>{{module.shortTitle}}</b><small>{{module.description}}</small></div><i>{{selected.includes(module.id)?'✓':'+'}}</i></button></div></div><div class="setup-footer"><div><span>⚡ XP sesuai kesulitan</span><span>💡 Petunjuk setelah salah</span><span>∞ Akhiri kapan saja</span></div><button class="btn primary big" :disabled="mode==='topic'&&!selected.length" @click="start">Mulai latihan <span>→</span></button></div></div></template>
